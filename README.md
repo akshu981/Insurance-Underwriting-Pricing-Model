@@ -25,7 +25,7 @@ I started this project because I wanted to learn Generalized Linear Models prope
 A GLM generalizes linear regression by relaxing the assumption that the outcome is normally distributed. It has three components:
 
 1. Systematic component: a linear combination of the predictors, β₁x₁ + … + βₚxₚ.
-2. Link function: a function that connects the expected outcome to that linear combination. It "de-linearizes" the relationship between predictors and outcome.
+2. [Link function](https://www.youtube.com/watch?v=SqN-qlQOM5A&t=182s): a function that connects the expected outcome to that linear combination. It "de-linearizes" the relationship between predictors and outcome.
 3. Random component: the probability distribution of the outcome, taken from the exponential family (normal, binomial, Poisson, Gamma and others).
 
 For claim frequency I used a Poisson distribution with a log link:
@@ -38,7 +38,7 @@ Rule of thumb: Poisson fits discrete, skewed data (claim counts). Gamma fits con
 
 **Why not plain linear regression?**
 
-My exploratory analysis showed that the data breaks linear regression's assumptions:
+Exploratory analysis showed that the data breaks linear regression's assumptions:
 
 - Most policies have no claims. About 95% of policies have zero claims, about 4.8% have one and about 0.26% have two, and the counts fall off quickly after that. A normal distribution is a poor description of that.
 - Effects are not linear. Claim frequency is U-shaped across driver age, with the highest rates for the youngest (18-25) and oldest (75-100) drivers. 
