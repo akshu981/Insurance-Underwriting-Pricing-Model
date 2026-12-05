@@ -16,6 +16,51 @@ A production-oriented machine learning project that predicts auto insurance clai
 
 **Tech stack:** Python (pandas, scikit-learn, statsmodels, XGBoost), Docker, AWS (S3, IAM, SageMaker Processing, Training, and Model Registry), GitHub Actions for CI.
 
+# Motivation
+
+I started this project because I wanted to learn Generalized Linear Models properly, not just call a library function. Insurance claims are the textbook use case, and the standard approach in pricing is a Poisson GLM. Before writing any pipeline code I researched what a GLM is, why a linear regression fails on claim data, and how the Poisson and Gamma families fit frequency and severity. I kept notes throughout (exploratory findings, model diagnostics, and a cross-check against a public Kaggle benchmark). 
+
+**What a GLM is**
+
+A GLM generalizes linear regression by relaxing the assumption that the outcome is normally distributed. It has three components:
+
+1. Systematic component: a linear combination of the predictors, β₁x₁ + … + βₚxₚ.
+2. Link function: a function that connects the expected outcome to that linear combination. It "de-linearizes" the relationship between predictors and outcome.
+3. Random component: the probability distribution of the outcome, taken from the exponential family (normal, binomial, Poisson, Gamma and others).
+
+For claim frequency I used a Poisson distribution with a log link:
+
+$$\log\big(\mathbb{E}[\text{ClaimNb}]\big) = \log(\text{Exposure}) + \beta_0 + \beta_1 x_1 + \dots + \beta_p x_p$$
+
+The term log(Exposure) is an offset. It is a predictor with its coefficient fixed at 1, so the model learns a claim rate per year instead of a raw count.
+
+Rule of thumb: Poisson fits discrete, skewed data (claim counts). Gamma fits continuous, skewed, positive data (claim amounts). Frequency and severity are modeled separately and multiplied to get the pure premium.
+
+**Why not plain linear regression?**
+
+My exploratory analysis showed that the data breaks linear regression's assumptions:
+
+- Most policies have no claims. About 95% of policies have zero claims, about 4.8% have one and about 0.26% have two, and the counts fall off quickly after that. A normal distribution is a poor description of that.
+- Effects are not linear. Claim frequency is U-shaped across driver age, with the highest rates for the youngest (18-25) and oldest (75-100) drivers. 
+
+**How a GLM handles non-linear insurance data**
+
+The model is linear on the link scale but not on the raw scale, and that distinction is the key idea.
+
+- The log link makes effects multiplicative. Each coefficient scales the expected claim rate by exp(β). In my first GLM, the BonusMalus coefficient of 0.0223 means each extra unit multiplies expected claims by exp(0.0223) ≈ 1.0226, about +2.3%. Diesel versus regular fuel had a coefficient of -0.0445, so exp(-0.0445) ≈ 0.956: diesel vehicles had about 4.4% fewer expected claims, other factors equal. Insurers use this multiplicative structure for rating factors.
+- The Poisson family matches the data. Its variance grows with its mean, which suits rare, skewed counts, and it is fit by maximum likelihood (IRLS in statsmodels).
+- Non-linear shapes are added through feature engineering. The GLM only captures a curve if you give it one. I tried this in stages (table below). Polynomial terms for driver age barely helped. Binning the continuous variables on cut points found by exposure-weighted decision trees, plus a BonusMalus × DrivAge interaction, captured the stepwise effects and moved the Gini a lot.
+
+
+**Limits I ran into**
+
+- Features are specified by hand. The model is additive on the log scale, so any non-linearity or interaction has to be built in. XGBoost learns these from the data, and it scored a Gini of 0.3348 against the GLM's 0.2976. In the double-lift chart it was right in the buckets where the two models disagree.
+- Correlated predictors need care. Area and Density were highly correlated, so I dropped Area and kept log(Density). Region carried information that density did not (R53 has the highest claim frequency despite mid-range density, while R11 has by far the highest density but only moderate frequency), so I kept it.
+- The Poisson assumption is a simplification. It ties the variance to the mean, which real claim data may not obey.
+
+**Why keep the GLM at all?**  
+Its coefficients can be read, explained to a regulator and turned into rating factors, which is why it stays as the champion in this project while XGBoost is the challenger. The rest of this README covers how I compared them.
+
 ## Results
 
 Frequency (exposure-weighted Gini, held-out test set):
