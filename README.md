@@ -59,7 +59,7 @@ The model is linear on the link scale but not on the raw scale, and that distinc
 - The Poisson assumption is a simplification. It ties the variance to the mean, which real claim data may not obey.
 
 **Why keep the GLM at all?**  
-Its coefficients can be read, explained to a regulator and turned into rating factors, which is why it stays as the champion in this project while XGBoost is the challenger. The rest of this README covers how I compared them.
+Its coefficients can be read, explained to a regulator and turned into rating factors, which is why it stays as the champion in this project while XGBoost is the challenger. 
 
 ## Results
 
