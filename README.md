@@ -24,9 +24,9 @@ I started this project because I wanted to learn Generalized Linear Models prope
 
 A GLM generalizes linear regression by relaxing the assumption that the outcome is normally distributed. It has three components:
 
-1. Systematic component: a linear combination of the predictors, β₁x₁ + … + βₚxₚ.
-2. [Link function](https://www.youtube.com/watch?v=SqN-qlQOM5A&t=182s): a function that connects the expected outcome to that linear combination. It "de-linearizes" the relationship between predictors and outcome.
-3. Random component: the probability distribution of the outcome, taken from the exponential family (normal, binomial, Poisson, Gamma and others).
+1. **Systematic component:** a linear combination of the predictors, β₁x₁ + … + βₚxₚ.
+2. **[Link function:](https://www.youtube.com/watch?v=SqN-qlQOM5A&t=182s)** a function that connects the expected outcome to that linear combination. It "de-linearizes" the relationship between predictors and outcome.
+3. **Random component:** the probability distribution of the outcome, taken from the exponential family (normal, binomial, Poisson, Gamma and others).
 
 For claim frequency I used a Poisson distribution with a log link:
 
